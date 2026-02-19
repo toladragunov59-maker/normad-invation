@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Нормандское вторжение</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: white;
+        color: black;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    h1 { font-size: 48px; margin-bottom: 40px; }
+    button { padding: 20px 50px; font-size: 20px; cursor: pointer; }
+
+    #deleteScreen, #blueScreen {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        display: none;
+        z-index: 5000;
+    }
+
+    #deleteScreen {
+        background: black;
+        color: #00ff00;
+        font-family: monospace;
+        padding: 40px;
+        font-size: 20px;
+    }
+
+    #progressBar {
+        width: 100%;
+        height: 30px;
+        border: 2px solid #00ff00;
+        margin-top: 20px;
+    }
+
+    #progress {
+        height: 100%;
+        width: 0%;
+        background: #00ff00;
+    }
+
+    #blueScreen {
+        background: #0078D7;
+        color: white;
+        font-size: 28px;
+        padding: 60px;
+        box-sizing: border-box;
+    }
+
+    video {
+        position: fixed;
+        width: 100vw;
+        height: 100vh;
+        object-fit: cover;
+        z-index: 1;
+        display: none;
+    }
+
+</style>
+</head>
+<body>
+
+<h1 id="title">Нормандское вторжение</h1>
+<button id="startBtn">Открыть</button>
+
+<div id="deleteScreen">
+    <div>Инициализация удаления системных файлов...</div>
+    <div id="fileLog"></div>
+    <div id="progressBar"><div id="progress"></div></div>
+</div>
+
+<div id="blueScreen">
+    <h1>:(</h1>
+    <p>На вашем ПК возникла проблема, и его необходимо перезагрузить.</p>
+    <p>Код остановки: CRITICAL_PRANK_EXECUTION</p>
+    <p>Сбор информации... 100%</p>
+</div>
+
+<video id="video" loop>
+    <source src="assets.mp4" type="video/mp4">
+</video>
+
+<audio id="audio" loop>
+    <source src="soundtrack.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const startBtn = document.getElementById("startBtn");
+const title = document.getElementById("title");
+const deleteScreen = document.getElementById("deleteScreen");
+const blueScreen = document.getElementById("blueScreen");
+const progress = document.getElementById("progress");
+const fileLog = document.getElementById("fileLog");
+const video = document.getElementById("video");
+const audio = document.getElementById("audio");
+
+startBtn.onclick = async () => {
+
+    if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(()=>{});
+    }
+
+    title.style.display = "none";
+    startBtn.style.display = "none";
+    deleteScreen.style.display = "block";
+
+    let percent = 0;
+
+    const fakeFiles = [
+        "C:/Windows/System32/kernel.dll",
+        "C:/Users/Admin/Documents/work.docx",
+        "C:/Windows/explorer.exe",
+        "C:/Users/Admin/Desktop/photo.jpg",
+        "C:/Program Files/Important/app.exe"
+    ];
+
+    const interval = setInterval(() => {
+        percent += Math.floor(Math.random() * 8) + 3;
+        if (percent > 100) percent = 100;
+
+        progress.style.width = percent + "%";
+
+        const randomFile = fakeFiles[Math.floor(Math.random() * fakeFiles.length)];
+        const logLine = document.createElement("div");
+        logLine.textContent = "Удаление: " + randomFile;
+        fileLog.appendChild(logLine);
+
+        fileLog.scrollTop = fileLog.scrollHeight;
+
+        if (percent >= 100) {
+            clearInterval(interval);
+            setTimeout(showBlueScreen, 1000);
+        }
+
+    }, 300);
+};
+
+function showBlueScreen() {
+    deleteScreen.style.display = "none";
+    blueScreen.style.display = "block";
+
+    setTimeout(() => {
+        blueScreen.style.display = "none";
+        startChaos();
+    }, 4000);
+}
+
+function startChaos() {
+    video.style.display = "block";
+    video.play();
+    audio.volume = 1.0;
+    audio.play();
+
+    setInterval(() => {
+        const mini = document.createElement("video");
+        mini.src = "assets.mp4";
+        mini.autoplay = true;
+        mini.muted = true;
+        mini.loop = true;
+        mini.style.position = "absolute";
+        mini.style.width = "200px";
+        mini.style.height = "150px";
+        mini.style.top = Math.random() * window.innerHeight + "px";
+        mini.style.left = Math.random() * window.innerWidth + "px";
+        mini.style.zIndex = 4000;
+        document.body.appendChild(mini);
+        setTimeout(() => mini.remove(), 5000);
+    }, 800);
+}
+
+window.onbeforeunload = function() {
+    return "Система повреждена. Вы уверены?";
+};
+
+</script>
+
+</body>
+</html>
